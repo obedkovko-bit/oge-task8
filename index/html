@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ОГЭ Информатика — Задание 8 (Круги Эйлера)</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* Базовые переменные цветовой палитры (Telegram Dark Mode) */
+        :root {
+            --bg-main: #0f1117;
+            --bg-card: #1a1d27;
+            --bg-card-2: #222634;
+            --border: #2c3144;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --blue: #3b82f6;
+            --green: #22c55e;
+            --amber: #f59e0b;
+            --purple: #a855f7;
+            --red: #ef4444;
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Центрированный мобильный контейнер */
+        .app-shell {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: 84px;
+        }
+
+        /* Шапка */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(15, 17, 23, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            color: #fff;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .brand-title {
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .user-pill {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        /* Основной контент */
+        main {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .tab-panel {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            animation: fadeUp 0.22s ease-out;
+        }
+
+        .tab-panel.active {
+            display: flex;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Карточки */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+
+        .card-highlight-blue {
+            background: linear-gradient(145deg, rgba(59, 130, 246, 0.14), var(--bg-card));
+            border-color: rgba(59, 130, 246, 0.45);
+        }
+
+        .card-highlight-amber {
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), var(--bg-card));
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+
+        .card-highlight-purple {
+            background: linear-gradient(145deg, rgba(168, 85, 247, 0.14), var(--bg-card));
+            border-color: rgba(168, 85, 247, 0.45);
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .pill-blue { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+        .pill-green { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+        .pill-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+        .pill-purple { background: rgba(168, 85, 247, 0.16); color: #c084fc; }
+        .pill-red { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+
+        h2 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        p {
+            font-size: 13.5px;
+            color: #cbd5e1;
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .mini-box {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        .formula-banner {
+            background: var(--bg-main);
+            border: 1.5px solid var(--amber);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 16px;
+            font-weight: 800;
+            color: #fde68a;
+            margin: 10px 0;
+            letter-spacing: 0.3px;
+        }
+
+        /* Кнопки */
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            color: #fff;
+            width: 100%;
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card-2);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        /* Сегментированный переключатель */
+        .segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .segmented-3 {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 9px 6px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .seg-btn.active {
+            background: var(--bg-card-2);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .seg-btn.active-blue { background: rgba(59, 130, 246, 0.22); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.45); }
+        .seg-btn.active-green { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+        .seg-btn.active-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .seg-btn.active-red { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+        /* Ползунки */
+        .slider-row {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .slider-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .num-input {
+            width: 72px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            padding: 4px 6px;
+            outline: none;
+        }
+
+        .num-input:focus {
+            border-color: var(--blue);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 7px;
+            border-radius: 999px;
+            background: #2c3144;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--blue);
+            border: 2px solid #fff;
+            margin-top: -6.5px;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Кнопки запросов для 3 кругов */
+        .query-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip-btn {
+            border: 1px solid var(--border);
+            background: var(--bg-main);
+            color: #e2e8f0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 7px 11px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chip-btn.active {
+            background: rgba(168, 85, 247, 0.22);
+            border-color: var(--purple);
+            color: #e9d5ff;
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.25);
+        }
+
+        /* Результаты вычислений */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .stat-card {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            margin-bottom: 2px;
+        }
+
+        .stat-val {
+            font-size: 18px;
+            font-weight: 800;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* Таблицы ОГЭ */
+        .oge-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            margin: 10px 0;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .oge-table th {
+            background: var(--bg-card-2);
+            color: #cbd5e1;
+            font-weight: 700;
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .oge-table td {
+            background: var(--bg-main);
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+            color: #f1f5f9;
+        }
+
+        .oge-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .oge-table td:last-child,
+        .oge-table th:last-child {
+            text-align: right;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-weight: 700;
+        }
+
+        /* Ввод ответа в тесте */
+        .answer-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .answer-input {
+            flex: 1;
+            background: var(--bg-main);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            color: #fff;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 11px 14px;
+            outline: none;
+        }
+
+        .answer-input:focus {
+            border-color: var(--blue);
+        }
+
+        .option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            background: var(--bg-main);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 11px 12px;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .option-btn:hover {
+            border-color: var(--blue);
+        }
+
+        .option-btn.correct {
+            background: rgba(34, 197, 94, 0.16);
+            border-color: var(--green);
+            color: #bbf7d0;
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.16);
+            border-color: var(--red);
+            color: #fecaca;
+        }
+
+        /* Блок разбора */
+        .feedback-box {
+            margin-top: 12px;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            border: 1px solid var(--border);
+            background: var(--bg-main);
+        }
+
+        .feedback-box.ok {
+            border-color: rgba(34, 197, 94, 0.5);
+            background: rgba(34, 197, 94, 0.08);
+        }
+
+        .feedback-box.err {
+            border-color: rgba(239, 68, 68, 0.5);
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        .feedback-title {
+            font-weight: 800;
+            font-size: 13.5px;
+            margin-bottom: 6px;
+        }
+
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 6px;
+            color: #cbd5e1;
+        }
+
+        /* Нижняя навигация */
+        nav.bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(15, 17, 23, 0.96);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            z-index: 30;
+        }
+
+        .nav-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 7px 6px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .nav-btn .icon {
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .nav-btn.active {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+        }
+
+        svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <!-- Шапка -->
+    <header>
+        <div class="brand">
+            <div class="brand-badge">№8</div>
+            <div>
+                <div class="brand-title">ОГЭ Информатика</div>
+                <div class="brand-sub">Круги Эйлера и запросы</div>
+            </div>
+        </div>
+        <div class="user-pill" id="tg-user-pill">Тренажёр</div>
+    </header>
+
+    <main>
+        <!-- ==================== ВКЛАДКА 1: РАЗБОР ==================== -->
+        <section id="tab-theory" class="tab-panel active">
+            <!-- Суть за 10 секунд -->
+            <div class="card card-highlight-blue">
+                <div class="pill pill-blue">🎯 Суть за 10 секунд</div>
+                <h2>Что означают значки &amp; и | ?</h2>
+                <p style="margin-bottom: 10px;">
+                    Представь, что каждое слово — это <strong>круг</strong>, внутри которого лежат все найденные страницы.
+                </p>
+                <div class="grid-2">
+                    <div class="mini-box" style="border-color: rgba(239, 68, 68, 0.4);">
+                        <div class="mono" style="font-size: 15px; font-weight: 800; color: #f87171;">&amp; (И)</div>
+                        <div style="font-size: 12px; color: #cbd5e1; margin-top: 3px;">
+                            <strong>Пересечение.</strong> Страница содержит <em>сразу оба</em> слова. Страниц всегда <strong>меньше</strong>.
+                        </div>
+                    </div>
+                    <div class="mini-box" style="border-color: rgba(34, 197, 94, 0.4);">
+                        <div class="mono" style="font-size: 15px; font-weight: 800; color: #4ade80;">| (ИЛИ)</div>
+                        <div style="font-size: 12px; color: #cbd5e1; margin-top: 3px;">
+                            <strong>Объединение.</strong> Подходит <em>хотя бы одно</em> слово. Страниц всегда <strong>больше</strong>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG-иллюстрация двух кругов -->
+            <div class="card">
+                <h3>Наглядная картинка: 2 круга Эйлера</h3>
+                <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px;">
+                    <span style="color:#60a5fa; font-weight:700;">A | B</span> — это <strong>всё</strong> закрашенное (оба круга целиком).<br>
+                    <span style="color:#f59e0b; font-weight:700;">A &amp; B</span> — это только общая <strong>серединка</strong>.
+                </p>
+                <svg viewBox="0 0 320 155" aria-label="Диаграмма Эйлера для двух множеств A и B">
+                    <!-- Внешний фон -->
+                    <rect x="0" y="0" width="320" height="155" rx="14" fill="#0f1117" stroke="#2c3144"/>
+                    <!-- Круг A -->
+                    <circle cx="122" cy="76" r="54" fill="#3b82f6" fill-opacity="0.28" stroke="#3b82f6" stroke-width="2.5"/>
+                    <!-- Круг B -->
+                    <circle cx="198" cy="76" r="54" fill="#a855f7" fill-opacity="0.28" stroke="#a855f7" stroke-width="2.5"/>
+                    <!-- Подсветка серединки -->
+                    <clipPath id="theory-clip-a">
+                        <circle cx="122" cy="76" r="54"/>
+                    </clipPath>
+                    <circle cx="198" cy="76" r="54" clip-path="url(#theory-clip-a)" fill="#f59e0b" fill-opacity="0.55"/>
+                    <!-- Подписи -->
+                    <text x="95" y="79" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="800">A</text>
+                    <text x="225" y="79" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="800">B</text>
+                    <text x="160" y="79" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="800">A &amp; B</text>
+                    <!-- Фигурная подпись снизу -->
+                    <path d="M 68 136 L 68 142 L 252 142 L 252 136" fill="none" stroke="#22c55e" stroke-width="2"/>
+                    <text x="160" y="152" text-anchor="middle" fill="#4ade80" font-size="10.5" font-weight="700">A | B (всё вместе)</text>
+                </svg>
+            </div>
+
+            <!-- Золотая формула -->
+            <div class="card card-highlight-amber">
+                <div class="pill pill-amber">⭐ Золотая формула</div>
+                <h2>Её нужно знать наизусть!</h2>
+                <div class="formula-banner">A | B = A + B − (A &amp; B)</div>
+                <p style="font-size: 13px;">
+                    <strong>Почему вычитаем серединку?</strong><br>
+                    Когда мы складываем круг <strong style="color:#60a5fa;">A</strong> и круг <strong style="color:#c084fc;">B</strong>, общая часть <strong style="color:#fbbf24;">(A &amp; B)</strong> попадает в сумму <strong>дважды</strong> — один раз с кругом A и второй раз с кругом B. Поэтому один лишний слой серединки мы вычитаем!
+                </p>
+                <div class="mini-box" style="margin-top: 10px; font-size: 12px; color: #cbd5e1;">
+                    Из этой же формулы легко найти середину:<br>
+                    <span class="mono" style="color:#fde68a; font-weight:700;">A &amp; B = A + B − (A | B)</span>
+                </div>
+            </div>
+
+            <!-- Правило вычёркивания для 3 кругов -->
+            <div class="card card-highlight-purple">
+                <div class="pill pill-purple">✂️ Шпаргалка для 3 кругов</div>
+                <h2>Правило вычёркивания</h2>
+                <p style="font-size: 13px; margin-bottom: 8px;">
+                    Если во <strong>всех</strong> строчках таблицы есть одно и то же слово со знаком <span class="mono" style="color:#f87171;">&amp;</span>, его можно <strong>мысленно зачеркнуть</strong> — и решать обычную задачу на 2 круга!
+                </p>
+                <div class="mini-box mono" style="font-size: 12px; line-height: 1.7;">
+                    <div><span style="text-decoration: line-through; color:#ef4444;">Угол &amp;</span> Прямая</div>
+                    <div><span style="text-decoration: line-through; color:#ef4444;">Угол &amp;</span> Точка</div>
+                    <div><span style="text-decoration: line-through; color:#ef4444;">Угол &amp;</span> (Прямая | Точка)</div>
+                    <div><span style="text-decoration: line-through; color:#ef4444;">Угол &amp;</span> Прямая &amp; Точка</div>
+                </div>
+            </div>
+
+            <!-- Пустая серединка -->
+            <div class="card">
+                <div class="pill pill-red">⭕ Пустая серединка</div>
+                <h3>Когда два круга НЕ пересекаются</h3>
+                <p style="font-size: 13px; margin-bottom: 8px;">
+                    Если в таблице дано <span class="mono" style="color:#f87171; font-weight:700;">A &amp; C = 0</span>, значит круги <strong>A</strong> и <strong>C</strong> не касаются друг друга (они как три круга в ряд: A — B — C).
+                </p>
+                <svg viewBox="0 0 320 96">
+                    <rect x="0" y="0" width="320" height="96" rx="12" fill="#0f1117" stroke="#2c3144"/>
+                    <circle cx="88" cy="48" r="34" fill="#3b82f6" fill-opacity="0.28" stroke="#3b82f6" stroke-width="2"/>
+                    <circle cx="160" cy="48" r="34" fill="#a855f7" fill-opacity="0.28" stroke="#a855f7" stroke-width="2"/>
+                    <circle cx="232" cy="48" r="34" fill="#22c55e" fill-opacity="0.28" stroke="#22c55e" stroke-width="2"/>
+                    <text x="80" y="52" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="800">A</text>
+                    <text x="160" y="52" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="800">B</text>
+                    <text x="240" y="52" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="800">C</text>
+                    <text x="160" y="88" text-anchor="middle" fill="#94a3b8" font-size="10">A и C не пересекаются → A &amp; C = 0</text>
+                </svg>
+            </div>
+
+            <button class="btn btn-primary" onclick="switchTab('sandbox')">Покрутить круги в песочнице →</button>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 2: КРУГИ (ПЕСОЧНИЦА) ==================== -->
+        <section id="tab-sandbox" class="tab-panel">
+            <!-- Переключатель режимов -->
+            <div class="card">
+                <div class="segmented" style="margin-bottom: 12px;">
+                    <button id="mode-2-btn" class="seg-btn active-blue" onclick="setSandboxMode(2)">2 круга (A и B)</button>
+                    <button id="mode-3-btn" class="seg-btn" onclick="setSandboxMode(3)">3 круга (A-B-C)</button>
+                </div>
+
+                <!-- Режим 2 круга -->
+                <div id="sandbox-2">
+                    <svg id="svg-2-circles" viewBox="0 0 320 165" style="margin-bottom: 12px;">
+                        <rect x="0" y="0" width="320" height="165" rx="14" fill="#0f1117" stroke="#2c3144"/>
+                        <!-- Круг A -->
+                        <circle cx="122" cy="84" r="58" fill="#3b82f6" fill-opacity="0.32" stroke="#3b82f6" stroke-width="2.5"/>
+                        <!-- Круг B -->
+                        <circle cx="198" cy="84" r="58" fill="#a855f7" fill-opacity="0.32" stroke="#a855f7" stroke-width="2.5"/>
+                        <!-- Серединка -->
+                        <clipPath id="sb2-clip">
+                            <circle cx="122" cy="84" r="58"/>
+                        </clipPath>
+                        <circle cx="198" cy="84" r="58" clip-path="url(#sb2-clip)" fill="#f59e0b" fill-opacity="0.52"/>
+                        <!-- Подписи кругов -->
+                        <text x="102" y="20" text-anchor="middle" fill="#60a5fa" font-size="12" font-weight="800">Круг A</text>
+                        <text x="218" y="20" text-anchor="middle" fill="#c084fc" font-size="12" font-weight="800">Круг B</text>
+                        <!-- Числа внутри областей -->
+                        <text id="sb2-txt-onlyA" x="94" y="88" text-anchor="middle" fill="#fff" font-size="16" font-weight="800" class="mono">150</text>
+                        <text id="sb2-txt-mid" x="160" y="88" text-anchor="middle" fill="#fef3c7" font-size="15" font-weight="800" class="mono">80</text>
+                        <text id="sb2-txt-onlyB" x="226" y="88" text-anchor="middle" fill="#fff" font-size="16" font-weight="800" class="mono">120</text>
+                    </svg>
+
+                    <!-- Ползунки областей -->
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+                        <div class="slider-row">
+                            <div class="slider-head">
+                                <span style="color:#60a5fa;">Только A</span>
+                                <input type="number" id="in-onlyA" class="num-input" min="0" max="500" value="150" oninput="syncSb2('onlyA', this.value)">
+                            </div>
+                            <input type="range" id="rg-onlyA" min="0" max="500" value="150" oninput="syncSb2('onlyA', this.value)">
+                        </div>
+                        <div class="slider-row">
+                            <div class="slider-head">
+                                <span style="color:#fbbf24;">Серединка (A &amp; B)</span>
+                                <input type="number" id="in-mid" class="num-input" min="0" max="500" value="80" oninput="syncSb2('mid', this.value)">
+                            </div>
+                            <input type="range" id="rg-mid" min="0" max="500" value="80" oninput="syncSb2('mid', this.value)">
+                        </div>
+                        <div class="slider-row">
+                            <div class="slider-head">
+                                <span style="color:#c084fc;">Только B</span>
+                                <input type="number" id="in-onlyB" class="num-input" min="0" max="500" value="120" oninput="syncSb2('onlyB', this.value)">
+                            </div>
+                            <input type="range" id="rg-onlyB" min="0" max="500" value="120" oninput="syncSb2('onlyB', this.value)">
+                        </div>
+                    </div>
+
+                    <!-- Расчёты -->
+                    <div class="stat-grid" style="margin-bottom: 10px;">
+                        <div class="stat-card">
+                            <div class="stat-label">A</div>
+                            <div class="stat-val" id="res-sb2-A" style="color:#60a5fa;">230</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">B</div>
+                            <div class="stat-val" id="res-sb2-B" style="color:#c084fc;">200</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">A &amp; B</div>
+                            <div class="stat-val" id="res-sb2-and" style="color:#fbbf24;">80</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">A | B</div>
+                            <div class="stat-val" id="res-sb2-or" style="color:#4ade80;">350</div>
+                        </div>
+                    </div>
+                    <div class="mini-box mono" id="sb2-formula-check" style="text-align: center; font-size: 12px; color: #4ade80; border-color: rgba(34,197,94,0.35);">
+                        230 + 200 − 80 = 350 ✓
+                    </div>
+                </div>
+
+                <!-- Режим 3 круга -->
+                <div id="sandbox-3" style="display: none;">
+                    <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px;">
+                        Цепочка <strong>A — B — C</strong> (круги A и C не пересекаются). Нажимай на запросы, чтобы подсветить нужные области:
+                    </p>
+                    <svg id="svg-3-circles" viewBox="0 0 320 140" style="margin-bottom: 12px;">
+                        <rect x="0" y="0" width="320" height="140" rx="14" fill="#0f1117" stroke="#2c3144"/>
+                        <!-- Клип-маски для пересечений -->
+                        <defs>
+                            <clipPath id="c3-clip-A"><circle cx="88" cy="70" r="46"/></clipPath>
+                            <clipPath id="c3-clip-B"><circle cx="160" cy="70" r="46"/></clipPath>
+                            <clipPath id="c3-clip-C"><circle cx="232" cy="70" r="46"/></clipPath>
+                        </defs>
+                        <!-- Базовые круги -->
+                        <circle id="c3-reg-A" cx="88" cy="70" r="46" fill="#3b82f6" fill-opacity="0.18" stroke="#3b82f6" stroke-width="2"/>
+                        <circle id="c3-reg-B" cx="160" cy="70" r="46" fill="#a855f7" fill-opacity="0.18" stroke="#a855f7" stroke-width="2"/>
+                        <circle id="c3-reg-C" cx="232" cy="70" r="46" fill="#22c55e" fill-opacity="0.18" stroke="#22c55e" stroke-width="2"/>
+                        <!-- Пересечения AB и BC -->
+                        <circle id="c3-reg-AB" cx="160" cy="70" r="46" clip-path="url(#c3-clip-A)" fill="#f59e0b" fill-opacity="0.15"/>
+                        <circle id="c3-reg-BC" cx="232" cy="70" r="46" clip-path="url(#c3-clip-B)" fill="#f59e0b" fill-opacity="0.15"/>
+                        <!-- Подписи сверху -->
+                        <text x="72" y="18" text-anchor="middle" fill="#60a5fa" font-size="11.5" font-weight="800">A</text>
+                        <text x="160" y="18" text-anchor="middle" fill="#c084fc" font-size="11.5" font-weight="800">B</text>
+                        <text x="248" y="18" text-anchor="middle" fill="#4ade80" font-size="11.5" font-weight="800">C</text>
+                        <!-- Значения областей (фиксированы для наглядности) -->
+                        <text x="72" y="74" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800" class="mono">100</text>
+                        <text x="124" y="74" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="800" class="mono">40</text>
+                        <text x="160" y="74" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800" class="mono">70</text>
+                        <text x="196" y="74" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="800" class="mono">30</text>
+                        <text x="248" y="74" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800" class="mono">90</text>
+                    </svg>
+
+                    <div class="query-chips" id="c3-chips" style="margin-bottom: 12px;">
+                        <button class="chip-btn active" onclick="select3Query('A', this)">A</button>
+                        <button class="chip-btn" onclick="select3Query('B', this)">B</button>
+                        <button class="chip-btn" onclick="select3Query('C', this)">C</button>
+                        <button class="chip-btn" onclick="select3Query('A & B', this)">A &amp; B</button>
+                        <button class="chip-btn" onclick="select3Query('B & C', this)">B &amp; C</button>
+                        <button class="chip-btn" onclick="select3Query('A | B', this)">A | B</button>
+                        <button class="chip-btn" onclick="select3Query('B | C', this)">B | C</button>
+                        <button class="chip-btn" onclick="select3Query('A | B | C', this)">A | B | C</button>
+                    </div>
+
+                    <div class="mini-box" style="text-align: center;">
+                        <div style="font-size: 11px; color: var(--text-muted);" id="c3-sum-formula">100 + 40</div>
+                        <div class="mono" style="font-size: 20px; font-weight: 800; color: #e9d5ff;" id="c3-sum-result">A = 140</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 3: ТЕСТЫ ==================== -->
+        <section id="tab-tests" class="tab-panel">
+            <!-- Переключатель сложности -->
+            <div class="card" style="padding: 12px;">
+                <div class="segmented segmented-3" style="margin-bottom: 10px;">
+                    <button id="lvl-easy" class="seg-btn active-green" onclick="setQuizLevel('easy')">Лёгкий</button>
+                    <button id="lvl-medium" class="seg-btn" onclick="setQuizLevel('medium')">Средний</button>
+                    <button id="lvl-hard" class="seg-btn" onclick="setQuizLevel('hard')">Сложный</button>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px;">
+                    <span id="quiz-progress-text" style="font-weight: 700; color: #cbd5e1;">Решено верно: 0 / 4</span>
+                    <button class="btn-secondary" style="padding: 5px 10px; font-size: 11px; border-radius: 8px; cursor: pointer;" onclick="resetCurrentLevel()">Сбросить уровень</button>
+                </div>
+            </div>
+
+            <!-- Контейнер задач -->
+            <div id="quiz-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
+        </section>
+    </main>
+
+    <!-- Нижняя навигация -->
+    <nav class="bottom-nav">
+        <button id="nav-theory" class="nav-btn active" onclick="switchTab('theory')">
+            <span class="icon">📘</span>
+            <span>Разбор</span>
+        </button>
+        <button id="nav-sandbox" class="nav-btn" onclick="switchTab('sandbox')">
+            <span class="icon">⭕</span>
+            <span>Круги</span>
+        </button>
+        <button id="nav-tests" class="nav-btn" onclick="switchTab('tests')">
+            <span class="icon">✅</span>
+            <span>Тесты</span>
+        </button>
+    </nav>
+</div>
+
+<script>
+    // ==================== TELEGRAM WEBAPP SDK ====================
+    try {
+        if (window.Telegram && window.Telegram.WebApp) {
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            tg.expand();
+            const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+            if (user && user.first_name) {
+                document.getElementById('tg-user-pill').textContent = user.first_name;
+            }
+        }
+    } catch (e) {
+        // Обычный браузер — игнорируем
+    }
+
+    // ==================== НАВИГАЦИЯ ====================
+    function switchTab(tab) {
+        ['theory', 'sandbox', 'tests'].forEach(id => {
+            document.getElementById('tab-' + id).classList.toggle('active', id === tab);
+            document.getElementById('nav-' + id).classList.toggle('active', id === tab);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== ПЕСОЧНИЦА ====================
+    function setSandboxMode(mode) {
+        document.getElementById('sandbox-2').style.display = mode === 2 ? 'block' : 'none';
+        document.getElementById('sandbox-3').style.display = mode === 3 ? 'block' : 'none';
+        document.getElementById('mode-2-btn').className = mode === 2 ? 'seg-btn active-blue' : 'seg-btn';
+        document.getElementById('mode-3-btn').className = mode === 3 ? 'seg-btn active-blue' : 'seg-btn';
+    }
+
+    const sb2State = { onlyA: 150, mid: 80, onlyB: 120 };
+
+    function syncSb2(key, raw) {
+        let val = parseInt(raw, 10);
+        if (isNaN(val) || val < 0) val = 0;
+        if (val > 500) val = 500;
+        sb2State[key] = val;
+        document.getElementById('in-' + key).value = val;
+        document.getElementById('rg-' + key).value = val;
+        updateSb2();
+    }
+
+    function updateSb2() {
+        const { onlyA, mid, onlyB } = sb2State;
+        const A = onlyA + mid;
+        const B = onlyB + mid;
+        const orVal = onlyA + mid + onlyB;
+
+        document.getElementById('sb2-txt-onlyA').textContent = onlyA;
+        document.getElementById('sb2-txt-mid').textContent = mid;
+        document.getElementById('sb2-txt-onlyB').textContent = onlyB;
+
+        document.getElementById('res-sb2-A').textContent = A;
+        document.getElementById('res-sb2-B').textContent = B;
+        document.getElementById('res-sb2-and').textContent = mid;
+        document.getElementById('res-sb2-or').textContent = orVal;
+
+        document.getElementById('sb2-formula-check').textContent =
+            `${A} + ${B} − ${mid} = ${orVal} ✓`;
+    }
+
+    // Режим 3 круга: значения областей
+    const c3Vals = { onlyA: 100, AB: 40, onlyB: 70, BC: 30, onlyC: 90 };
+    const c3Map = {
+        'A':         { parts: ['A', 'AB'], label: '100 + 40', total: 140 },
+        'B':         { parts: ['B', 'AB', 'BC'], label: '40 + 70 + 30', total: 140 },
+        'C':         { parts: ['C', 'BC'], label: '30 + 90', total: 120 },
+        'A & B':     { parts: ['AB'], label: 'Только пересечение A и B', total: 40 },
+        'B & C':     { parts: ['BC'], label: 'Только пересечение B и C', total: 30 },
+        'A | B':     { parts: ['A', 'AB', 'B', 'BC'], label: '100 + 40 + 70 + 30', total: 240 },
+        'B | C':     { parts: ['AB', 'B', 'BC', 'C'], label: '40 + 70 + 30 + 90', total: 230 },
+        'A | B | C': { parts: ['A', 'AB', 'B', 'BC', 'C'], label: '100 + 40 + 70 + 30 + 90', total: 330 }
+    };
+
+    function select3Query(qKey, btn) {
+        document.querySelectorAll('#c3-chips .chip-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+
+        const info = c3Map[qKey];
+        const active = new Set(info.parts);
+
+        document.getElementById('c3-reg-A').setAttribute('fill-opacity', active.has('A') ? '0.52' : '0.12');
+        document.getElementById('c3-reg-B').setAttribute('fill-opacity', active.has('B') ? '0.52' : '0.12');
+        document.getElementById('c3-reg-C').setAttribute('fill-opacity', active.has('C') ? '0.52' : '0.12');
+        document.getElementById('c3-reg-AB').setAttribute('fill-opacity', active.has('AB') ? '0.78' : '0.10');
+        document.getElementById('c3-reg-BC').setAttribute('fill-opacity', active.has('BC') ? '0.78' : '0.10');
+
+        document.getElementById('c3-sum-formula').textContent = info.label;
+        document.getElementById('c3-sum-result').textContent = `${qKey} = ${info.total}`;
+    }
+
+    // ==================== БАЗА ТЕСТОВ ====================
+    const quizDB = {
+        easy: [
+            {
+                id: 'e1',
+                type: 'input',
+                title: 'Задача 1 • Найти пересечение (A & B)',
+                rows: [
+                    ['Рыбак | Рыбка', '780'],
+                    ['Рыбак', '260'],
+                    ['Рыбка', '590']
+                ],
+                question: 'Какое количество страниц (в тысячах) будет найдено по запросу Рыбак & Рыбка?',
+                answer: '70',
+                steps: [
+                    'Вспомним формулу: A & B = A + B − (A | B).',
+                    'Подставим числа: 260 + 590 − 780.',
+                    '260 + 590 = 850. Затем 850 − 780 = 70.'
+                ]
+            },
+            {
+                id: 'e2',
+                type: 'input',
+                title: 'Задача 2 • Найти объединение (A | B)',
+                rows: [
+                    ['Солнце', '2000'],
+                    ['Воздух', '1500'],
+                    ['Солнце & Воздух', '400']
+                ],
+                question: 'Сколько тысяч страниц будет найдено по запросу Солнце | Воздух?',
+                answer: '3100',
+                steps: [
+                    'Используем золотую формулу: A | B = A + B − (A & B).',
+                    'Подставим числа: 2000 + 1500 − 400.',
+                    '2000 + 1500 = 3500. Вычитаем серединку: 3500 − 400 = 3100.'
+                ]
+            },
+            {
+                id: 'e3',
+                type: 'input',
+                title: 'Задача 3 • Найти один из кругов (B)',
+                rows: [
+                    ['Линкор | Корвет', '3320'],
+                    ['Линкор', '2100'],
+                    ['Линкор & Корвет', '1300']
+                ],
+                question: 'Сколько тысяч страниц будет найдено по запросу Корвет?',
+                answer: '2520',
+                steps: [
+                    'Из формулы A | B = A + B − (A & B) выразим B:',
+                    'B = (A | B) + (A & B) − A.',
+                    'Подставим: 3320 + 1300 − 2100 = 4620 − 2100 = 2520.'
+                ]
+            },
+            {
+                id: 'e4',
+                type: 'input',
+                title: 'Задача 4 • Найти пересечение (A & B)',
+                rows: [
+                    ['Фрегат | Эсминец', '4000'],
+                    ['Фрегат', '2500'],
+                    ['Эсминец', '2000']
+                ],
+                question: 'Сколько тысяч страниц будет найдено по запросу Фрегат & Эсминец?',
+                answer: '500',
+                steps: [
+                    'Формула пересечения: A & B = A + B − (A | B).',
+                    'Сложим оба круга: 2500 + 2000 = 4500.',
+                    'Вычтем объединение: 4500 − 4000 = 500.'
+                ]
+            }
+        ],
+        medium: [
+            {
+                id: 'm1',
+                type: 'input',
+                title: 'Задача 1 • Правило вычёркивания',
+                rows: [
+                    ['Угол & (Прямая | Точка)', '180'],
+                    ['Угол & Прямая', '60'],
+                    ['Угол & Прямая & Точка', '20']
+                ],
+                question: 'Сколько тысяч страниц будет найдено по запросу Угол & Точка?',
+                answer: '140',
+                steps: [
+                    'Во всех запросах есть общий множитель «Угол &» — зачеркнём его!',
+                    'Останется задача на 2 круга: (Прямая | Точка) = 180, Прямая = 60, (Прямая & Точка) = 20.',
+                    'Найдём Точка = 180 + 20 − 60 = 140.'
+                ]
+            },
+            {
+                id: 'm2',
+                type: 'input',
+                title: 'Задача 2 • Вычёркивание с поиском И',
+                rows: [
+                    ['Море & (Лето | Пляж)', '900'],
+                    ['Море & Лето', '500'],
+                    ['Море & Пляж', '650']
+                ],
+                question: 'Сколько тысяч страниц будет найдено по запросу Море & Лето & Пляж?',
+                answer: '250',
+                steps: [
+                    'Зачеркнём общий кусок «Море &» во всех строках.',
+                    'Получим: Лето | Пляж = 900, Лето = 500, Пляж = 650.',
+                    'Серединка: 500 + 650 − 900 = 250.'
+                ]
+            },
+            {
+                id: 'm3',
+                type: 'choice',
+                title: 'Задача 3 • Расположить по возрастанию',
+                rows: [
+                    ['А', 'Поле | Школа | Улица'],
+                    ['Б', 'Поле | Школа'],
+                    ['В', 'Поле & Школа'],
+                    ['Г', 'Поле & Школа & Улица']
+                ],
+                question: 'Расположите коды запросов в порядке возрастания количества страниц (от самого маленького к самому большому):',
+                options: [
+                    'А, Б, В, Г',
+                    'Г, В, Б, А',
+                    'В, Г, Б, А',
+                    'Г, В, А, Б'
+                ],
+                answer: 1,
+                steps: [
+                    'Знак & сужает поиск (меньше страниц), знак | расширяет (больше страниц).',
+                    'Меньше всего: Г (все 3 слова сразу).',
+                    'Затем В (2 слова с &), потом Б (2 слова с |), больше всего — А (3 слова с |).',
+                    'Порядок: Г, В, Б, А.'
+                ]
+            },
+            {
+                id: 'm4',
+                type: 'choice',
+                title: 'Задача 4 • Расположить по убыванию',
+                rows: [
+                    ['А', 'Книга | Тетрадь'],
+                    ['Б', 'Книга'],
+                    ['В', 'Книга & Тетрадь'],
+                    ['Г', 'Книга & Тетрадь & Ручка']
+                ],
+                question: 'Расположите коды запросов в порядке убывания количества страниц (от самого большого к самому маленькому):',
+                options: [
+                    'А, Б, В, Г',
+                    'Г, В, Б, А',
+                    'Б, А, В, Г',
+                    'А, В, Б, Г'
+                ],
+                answer: 0,
+                steps: [
+                    'Самый широкий запрос — с ИЛИ: А (Книга | Тетрадь).',
+                    'Затем просто одно слово: Б (Книга).',
+                    'Меньше: В (два слова с &), и самый маленький: Г (три слова с &).',
+                    'Порядок: А, Б, В, Г.'
+                ]
+            }
+        ],
+        hard: [
+            {
+                id: 'h1',
+                type: 'input',
+                title: 'Задача 1 • Непересекающиеся круги (A & C = 0)',
+                rows: [
+                    ['Фрегат | Эсминец | Крейсер', '1000'],
+                    ['Фрегат', '350'],
+                    ['Эсминец', '400'],
+                    ['Крейсер', '450'],
+                    ['Фрегат & Эсминец', '0'],
+                    ['Фрегат & Крейсер', '120']
+                ],
+                question: 'Сколько тысяч страниц будет найдено по запросу Эсминец & Крейсер?',
+                answer: '80',
+                steps: [
+                    'Так как Фрегат & Эсминец = 0, круги выстроены в цепочку: Фрегат — Крейсер — Эсминец.',
+                    'Формула для цепочки: (A | B | C) = A + B + C − (A & B) − (B & C).',
+                    'Подставим: 1000 = 350 + 450 + 400 − 120 − X.',
+                    '1000 = 1200 − 120 − X → 1000 = 1080 − X → X = 80.'
+                ]
+            },
+            {
+                id: 'h2',
+                type: 'input',
+                title: 'Задача 2 • Вывод объединения трёх кругов',
+                rows: [
+                    ['А', '200'],
+                    ['Б', '300'],
+                    ['В', '250'],
+                    ['А & Б', '70'],
+                    ['Б & В', '80'],
+                    ['А & В', '0']
+                ],
+                question: 'Сколько тысяч страниц будет найдено по запросу А | Б | В?',
+                answer: '600',
+                steps: [
+                    'А и В не пересекаются (А & В = 0), значит есть только 2 серединки: (А & Б) и (Б & В).',
+                    'Сложим все 3 круга: 200 + 300 + 250 = 750.',
+                    'Вычтем обе серединки: 750 − 70 − 80 = 600.'
+                ]
+            },
+            {
+                id: 'h3',
+                type: 'input',
+                title: 'Задача 3 • Поиск среднего круга в цепочке',
+                rows: [
+                    ['Поле | Школа | Улица', '900'],
+                    ['Поле', '320'],
+                    ['Улица', '280'],
+                    ['Поле & Улица', '0'],
+                    ['Поле & Школа', '60'],
+                    ['Школа & Улица', '40']
+                ],
+                question: 'Сколько тысяч страниц будет найдено по запросу Школа?',
+                answer: '400',
+                steps: [
+                    'Поле и Улица не пересекаются, значит цепочка: Поле — Школа — Улица.',
+                    'Подставим в формулу: 900 = 320 + Школа + 280 − 60 − 40.',
+                    'Посчитаем известную часть: 320 + 280 − 60 − 40 = 500.',
+                    'Школа = 900 − 500 = 400.'
+                ]
+            }
+        ]
+    };
+
+    let currentLevel = 'easy';
+    // Хранение результатов: { id: { ok: boolean, userVal: string|number } }
+    const progress = {};
+
+    function setQuizLevel(lvl) {
+        currentLevel = lvl;
+        ['easy', 'medium', 'hard'].forEach(l => {
+            const btn = document.getElementById('lvl-' + l);
+            btn.className = 'seg-btn';
+            if (l === lvl) {
+                btn.classList.add(l === 'easy' ? 'active-green' : l === 'medium' ? 'active-amber' : 'active-red');
+            }
+        });
+        renderQuiz();
+    }
+
+    function resetCurrentLevel() {
+        quizDB[currentLevel].forEach(q => delete progress[q.id]);
+        renderQuiz();
+    }
+
+    function updateProgressHeader() {
+        const list = quizDB[currentLevel];
+        const okCount = list.filter(q => progress[q.id] && progress[q.id].ok).length;
+        document.getElementById('quiz-progress-text').textContent = `Решено верно: ${okCount} / ${list.length}`;
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-list');
+        container.innerHTML = '';
+        updateProgressHeader();
+
+        quizDB[currentLevel].forEach(q => {
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            const rowsHtml = q.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+            const state = progress[q.id];
+
+            let interactionHtml = '';
+            if (q.type === 'input') {
+                const val = state ? state.userVal : '';
+                interactionHtml = `
+                    <div class="answer-row">
+                        <input type="number" class="answer-input" id="inp-${q.id}" placeholder="Ответ (число)" value="${val}">
+                        <button class="btn btn-primary" style="width: auto; padding: 0 18px;" onclick="checkInputAnswer('${q.id}')">Проверить</button>
+                    </div>
+                `;
+            } else {
+                const opts = q.options.map((opt, idx) => {
+                    let cls = 'option-btn';
+                    if (state) {
+                        if (idx === q.answer) cls += ' correct';
+                        else if (idx === state.userVal && !state.ok) cls += ' wrong';
+                    }
+                    return `<button class="${cls}" onclick="checkChoiceAnswer('${q.id}', ${idx})">${opt}</button>`;
+                }).join('');
+                interactionHtml = `<div class="option-list">${opts}</div>`;
+            }
+
+            let feedbackHtml = '';
+            if (state) {
+                const stepsHtml = q.steps.map((s, i) => `<div><strong>${i + 1}.</strong> ${s}</div>`).join('');
+                const rightText = q.type === 'input' ? q.answer : q.options[q.answer];
+                feedbackHtml = `
+                    <div class="feedback-box ${state.ok ? 'ok' : 'err'}">
+                        <div class="feedback-title" style="color: ${state.ok ? '#4ade80' : '#f87171'};">
+                            ${state.ok ? '✅ Верно! Отличная работа' : '❌ Неверно. Правильный ответ: ' + rightText}
+                        </div>
+                        <div style="font-size: 11.5px; color: var(--text-muted); font-weight: 700;">Пошаговый разбор:</div>
+                        <div class="step-list">${stepsHtml}</div>
+                    </div>
+                `;
+            }
+
+            card.innerHTML = `
+                <div style="font-size: 12px; font-weight: 700; color: #93c5fd; margin-bottom: 4px;">${q.title}</div>
+                <table class="oge-table">
+                    <thead><tr><th>Запрос</th><th>Найдено (тыс.)</th></tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                <p style="font-size: 13px; color: #f1f5f9; font-weight: 600;">${q.question}</p>
+                ${interactionHtml}
+                ${feedbackHtml}
+            `;
+
+            container.appendChild(card);
+        });
+    }
+
+    function checkInputAnswer(qId) {
+        const q = quizDB[currentLevel].find(item => item.id === qId);
+        const raw = document.getElementById('inp-' + qId).value.trim();
+        if (raw === '') return;
+        progress[qId] = {
+            ok: raw === q.answer,
+            userVal: raw
+        };
+        renderQuiz();
+    }
+
+    function checkChoiceAnswer(qId, idx) {
+        const q = quizDB[currentLevel].find(item => item.id === qId);
+        progress[qId] = {
+            ok: idx === q.answer,
+            userVal: idx
+        };
+        renderQuiz();
+    }
+
+    // Инициализация при загрузке
+    window.onload = function () {
+        updateSb2();
+        select3Query('A', document.querySelector('#c3-chips .chip-btn'));
+        renderQuiz();
+    };
+</script>
+</body>
+</html>
